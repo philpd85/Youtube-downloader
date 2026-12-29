@@ -1,6 +1,6 @@
 # YouTube Downloader
 
-Saves YouTube videos as MP4 up to 1080p Full HD, or only the sound as MP3 or M4A.
+Saves YouTube videos as MP4 in 1080p Full HD, or up to 4K and 8K when the video has it, or only the sound as MP3 or M4A.
 
 For sound only, find the video, then set **Save as** to **Audio only**.
 
@@ -50,6 +50,8 @@ Linux may also need the `python3-tk` package.
 ## If something fails
 
 - **"YouTube refused the download"**: close the app, wait a moment, and open it again to update.
+- **A 2K, 4K or 8K file won't play**: YouTube offers these sizes only in newer
+  video formats. Use VLC, or choose 1080p.
 - **No 1080p in the list**: the video wasn't uploaded in Full HD, or YouTube is
   still processing it.
 - Private, members-only and age-restricted videos, live streams and whole

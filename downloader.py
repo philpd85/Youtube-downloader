@@ -9,7 +9,8 @@ from urllib.parse import urlparse
 import yt_dlp
 from yt_dlp.utils import DownloadCancelled, DownloadError
 
-MAX_HEIGHT = 1080
+FULL_HD = 1080
+NAMES = {1080: "Full HD", 1440: "2K", 2160: "4K", 4320: "8K"}
 TIERS = [144, 240, 360, 480, 720, 1080, 1440, 2160, 4320]
 HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com")
 
@@ -32,6 +33,7 @@ class Choice:
     selector: str          # yt-dlp format selector
     tag: str               # added to the file name
     size: int = 0          # estimated bytes, 0 if unknown
+    height: int = 0        # 1080 for 1080p, 0 for audio
     codec: str = ""        # "mp3" or "m4a" for audio only, empty for video
 
     @property
@@ -104,11 +106,14 @@ def build_choices(info):
         if f.get("vcodec") in (None, "none"):
             continue
         t = tier(f)
-        if not 0 < t <= MAX_HEIGHT:
+        if not t:
             continue
-        # smoothest first, then H.264 because it plays everywhere, then bitrate
+        # smoothest first, then normal colour over HDR, then the codec that plays
+        # in most places (H.264, which YouTube has up to 1080p, then VP9), then bitrate
+        codec = str(f["vcodec"])
         rank = (round(f.get("fps") or 0),
-                str(f["vcodec"]).startswith(("avc", "h264")),
+                f.get("dynamic_range") in (None, "SDR"),
+                2 if codec.startswith(("avc", "h264")) else codec.startswith("vp"),
                 f.get("tbr") or 0)
         if t not in best or rank > best[t][0]:
             best[t] = (rank, f)
@@ -125,14 +130,14 @@ def build_choices(info):
             size = _size(f) + audio_size if _size(f) else 0
         fps = round(f.get("fps") or 0)
         label = f"{t}p" + (f" {fps} fps" if fps > 30 else "")
-        if t == 1080:
-            label += "  Full HD"
-        choices.append(Choice(label, selector, f"{t}p", size))
+        if t in NAMES:
+            label += "  " + NAMES[t]
+        choices.append(Choice(label, selector, f"{t}p", size, t))
     if audio or best:
         selector = "ba[ext=m4a]/ba/b"
-        choices.append(Choice("MP3  plays everywhere", selector, "audio", audio_size, "mp3"))
+        choices.append(Choice("MP3  plays everywhere", selector, "audio", audio_size, codec="mp3"))
         choices.append(Choice("M4A  original sound, no quality loss" if m4a else "M4A",
-                              selector, "audio", audio_size, "m4a"))
+                              selector, "audio", audio_size, codec="m4a"))
     return choices
 
 

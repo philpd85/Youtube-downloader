@@ -132,6 +132,7 @@ class App(ctk.CTk):
         self.quality_lbl = ctk.CTkLabel(self.card, text="Quality", font=self.f, text_color=TEXT)
         self.quality = ctk.CTkOptionMenu(
             self.card, height=40, corner_radius=8, font=self.f, dropdown_font=self.f,
+            command=lambda _v: self._quality_hint(),
             fg_color=BG, button_color=LINE, button_hover_color=LINE, text_color=TEXT,
             dropdown_fg_color=CARD, dropdown_text_color=TEXT, dropdown_hover_color=LINE)
 
@@ -157,9 +158,20 @@ class App(ctk.CTk):
         labels = list(self.by_label)
         self.quality_lbl.configure(text="Format" if audio else "Quality")
         self.quality.configure(values=labels)
-        self.quality.set(labels[0])
-        self.say("" if audio or shown[0].tag == "1080p" else
-                 f"The best quality available for this video is {shown[0].tag}.")
+        # start on Full HD; anything higher is there for the picking
+        self.quality.set(next((label for label, c in self.by_label.items()
+                               if c.height <= dl.FULL_HD), labels[0]))
+        self._quality_hint()
+
+    def _quality_hint(self):
+        choice = self.by_label[self.quality.get()]
+        best = max(c.height for c in self.video.choices)
+        if choice.height > dl.FULL_HD:
+            self.say("Above Full HD, some older players and TVs can't play the file. VLC can.")
+        elif choice.height and best < dl.FULL_HD:
+            self.say(f"The best quality available for this video is {best}p.")
+        else:
+            self.say("")
 
     def _build_footer(self):
         foot = ctk.CTkFrame(self, fg_color="transparent")
