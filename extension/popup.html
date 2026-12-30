@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>YouTube Downloader</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<form id="find">
+  <label for="url">Video link</label>
+  <div class="row">
+    <input id="url" type="text" autocomplete="off" spellcheck="false">
+    <button id="go-find" class="primary">Find</button>
+  </div>
+</form>
+
+<section id="missing" hidden>
+  <h1>Open the desktop app once</h1>
+  <p>This extension uses the YouTube Downloader app to save videos. Install the newest version, open it once, then click the extension again.</p>
+  <button id="get">Get the app</button>
+</section>
+
+<section id="video" hidden>
+  <div class="about">
+    <img id="picture" alt="">
+    <div>
+      <h1 id="title"></h1>
+      <p id="meta"></p>
+    </div>
+  </div>
+  <fieldset id="kind">
+    <legend>Save as</legend>
+    <label><input type="radio" name="kind" value="video"><span>Video</span></label>
+    <label><input type="radio" name="kind" value="audio"><span>Audio only</span></label>
+  </fieldset>
+  <label id="quality-label" for="quality">Quality</label>
+  <select id="quality"></select>
+</section>
+
+<footer id="footer">
+  <div class="row">
+    <p id="folder"></p>
+    <button id="change">Change</button>
+  </div>
+  <button id="download" class="primary wide">Download</button>
+  <progress id="bar" max="1" value="0"></progress>
+  <div class="row">
+    <p id="status" role="status"></p>
+    <button id="reveal" hidden>Open folder</button>
+  </div>
+</footer>
+<script src="popup.js"></script>
+</body>
+</html>

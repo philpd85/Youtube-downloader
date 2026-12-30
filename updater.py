@@ -14,6 +14,7 @@ import re
 import shutil
 import ssl
 import sys
+import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -22,14 +23,18 @@ FROZEN = getattr(sys, "frozen", False)
 NAME = "YouTube Downloader"
 
 
-def _root():
+def data_folder():
     if sys.platform == "win32":
         base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local")
     elif sys.platform == "darwin":
         base = Path.home() / "Library/Application Support"
     else:
         base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
-    return base / NAME / "engine"
+    return base / NAME
+
+
+def _root():
+    return data_folder() / "engine"
 
 
 def _key(version):
@@ -50,9 +55,11 @@ def activate():
                    key=lambda p: _key(p.name), reverse=True)
     active = False
     for folder in found:
-        if active or _key(folder.name) <= bundled:
+        if _key(folder.name) <= bundled or folder in found[2:]:
             shutil.rmtree(folder, ignore_errors=True)
             continue
+        if active:
+            continue        # the window or the browser helper may still be using it
         sys.path.insert(0, str(folder))
         importlib.invalidate_caches()
         try:
@@ -94,10 +101,12 @@ def fetch_update():
     # yt-dlp works only with the exact yt-dlp-ejs release it asks for
     ejs = next(m.group(1) for r in meta["info"]["requires_dist"]
                if (m := re.match(r"yt-dlp-ejs==([\d.]+)", r)))
-    tmp = _root() / "incoming"
-    shutil.rmtree(tmp, ignore_errors=True)
-    tmp.mkdir(parents=True)
-    _unpack_wheel(meta, tmp)
-    _unpack_wheel(json.loads(_get(f"https://pypi.org/pypi/yt-dlp-ejs/{ejs}/json")), tmp)
-    os.replace(tmp, _root() / version)
+    _root().mkdir(parents=True, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="incoming-", dir=_root())
+    try:
+        _unpack_wheel(meta, tmp)
+        _unpack_wheel(json.loads(_get(f"https://pypi.org/pypi/yt-dlp-ejs/{ejs}/json")), tmp)
+        os.replace(tmp, _root() / version)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     return version

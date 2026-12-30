@@ -1,10 +1,15 @@
 """YouTube Downloader: desktop window."""
+import sys
+
+if len(sys.argv) > 1 and sys.argv[1].startswith("chrome-extension://"):
+    import host             # started by the browser extension: no window
+    sys.exit(host.main())
+
 import io
 import json
 import os
 import queue
 import subprocess
-import sys
 import threading
 from pathlib import Path
 from tkinter import filedialog
@@ -12,6 +17,7 @@ from tkinter import filedialog
 import customtkinter as ctk
 from PIL import Image, ImageOps
 
+import register
 import updater
 
 updater.activate()          # must come before yt-dlp is loaded
@@ -279,13 +285,8 @@ class App(ctk.CTk):
             self._show_folder()
 
     def open_folder(self):
-        if not self.saved:
-            return
-        if sys.platform == "win32":
-            os.startfile(self.saved.parent)
-        else:
-            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open",
-                              str(self.saved.parent)])
+        if self.saved:
+            dl.open_folder(self.saved.parent)
 
     def close(self):
         self.cancel.set()
@@ -357,6 +358,15 @@ class App(ctk.CTk):
         self.say(message, True)
 
 
+def pick_folder(answer, current):
+    """Folder window for the browser extension."""
+    root = ctk.CTk()
+    root.withdraw()
+    root.attributes("-topmost", True)
+    chosen = filedialog.askdirectory(parent=root, initialdir=current, title="Save videos to")
+    Path(answer).write_text(str(Path(chosen)) if chosen else "", encoding="utf-8")
+
+
 def self_test(report):
     """Used by build.py: prove that the packaged app has all of its parts."""
     out = {"ok": False}
@@ -374,6 +384,9 @@ def self_test(report):
         window = App()
         window.update()
         window.destroy()
+        if os.environ.get("CI"):    # leave the browsers on a real computer alone
+            out["helper"] = str(register.register())
+            assert Path(out["helper"]).exists()
         out["ok"] = deno.supported
     except Exception as e:
         out["error"] = repr(e)
@@ -384,4 +397,10 @@ def self_test(report):
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--self-test":
         sys.exit(self_test(sys.argv[2]))
+    if len(sys.argv) == 4 and sys.argv[1] == "--pick-folder":
+        sys.exit(pick_folder(*sys.argv[2:]))
+    try:
+        register.register()
+    except OSError:
+        pass                # only the browser extension needs this
     App().mainloop()

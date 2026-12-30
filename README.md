@@ -34,6 +34,21 @@ The apps aren't signed with a paid developer certificate, so both systems warn:
 The app fetches new versions of its download engine (yt-dlp) by itself and uses
 them from the next start. To renew ffmpeg, Deno or the app itself, build again.
 
+## Browser extension
+
+The `extension` folder adds a button to Chrome, Edge, Brave, Vivaldi and other
+Chromium browsers. It saves the video in the current tab, using the desktop app.
+
+1. Open the desktop app once. That lets the browser find it. Do this again if
+   you move the app. On a Mac, move it to Applications first.
+2. Put the `extension` folder somewhere permanent.
+3. Open `chrome://extensions`, switch on **Developer mode**, choose
+   **Load unpacked** and select the `extension` folder.
+4. Open a YouTube video and click the extension's button.
+
+The app's window doesn't have to be open. Downloads carry on when the popup
+closes, and stop when the browser closes.
+
 ## Run it without building
 
 **Windows:** install Python 3.10 or newer, then double-click `start.bat`. It

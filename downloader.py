@@ -1,6 +1,8 @@
 """Download engine: a thin wrapper around yt-dlp. No UI code in here."""
+import os
 import re
 import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -60,6 +62,14 @@ def find_ffmpeg():
         return imageio_ffmpeg.get_ffmpeg_exe()
     except Exception:
         return shutil.which("ffmpeg")
+
+
+def open_folder(path):
+    if sys.platform == "win32":
+        os.startfile(path)
+    else:
+        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(path)],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
 
 
 def clean_url(text):

@@ -17,7 +17,13 @@ a = Analysis(
 )
 exe = EXE(PYZ(a.pure), a.scripts, exclude_binaries=True, name=NAME,
           console=False, upx=False, icon="icon.png")
-coll = COLLECT(exe, a.binaries, a.datas, name=NAME, upx=False)
+programs = [exe]
+if sys.platform == "win32":
+    # Windows gives a windowed program no pipes, so the browser needs a console one
+    programs.append(EXE(PYZ(a.pure), a.scripts, exclude_binaries=True,
+                        name="YouTube Downloader Helper", console=True, upx=False,
+                        icon="icon.png"))
+coll = COLLECT(*programs, a.binaries, a.datas, name=NAME, upx=False)
 if sys.platform == "darwin":
     app = BUNDLE(coll, name=NAME + ".app", icon="icon.png",
                  bundle_identifier="local.youtube-downloader",

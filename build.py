@@ -6,6 +6,7 @@ macOS:   release/YouTube-Downloader-Mac-<chip>.dmg
 import json
 import platform
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -33,6 +34,15 @@ result = json.loads(report.read_text("utf-8")) if report.exists() else {}
 print(json.dumps(result, indent=2))
 if code or not result.get("ok"):
     sys.exit("The finished app did not pass its check.")
+
+print("Checking the part the browser extension uses...")
+helper = dist / NAME / f"{NAME} Helper.exe" if sys.platform == "win32" else program
+question = b"".join(struct.pack("=I", len(m)) + m for m in [b'{"cmd": "hello"}'])
+answer = subprocess.run([str(helper), "chrome-extension://check/"], input=question,
+                        stdout=subprocess.PIPE, timeout=180).stdout
+if len(answer) < 4 or struct.unpack("=I", answer[:4])[0] != len(answer) - 4:
+    sys.exit(f"The browser helper gave a wrong answer: {answer[:300]!r}")
+print(answer[4:].decode())
 
 shutil.rmtree(release, ignore_errors=True)
 release.mkdir()
