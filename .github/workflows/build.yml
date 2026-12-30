@@ -29,24 +29,42 @@ jobs:
           path: release/*
           if-no-files-found: error
 
-  # Publishes the finished files, so the links in README.md always give the newest ones
+  # Publishes the finished files, so the links in README.md always give the newest ones.
+  # GitHub sometimes has no free Mac. The newest earlier build then fills the gap.
   release:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: build-${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: files
-          merge-multiple: true
-      - run: git archive --format=zip --prefix=youtube-downloader-extension/ -o files/YouTube-Downloader-Extension.zip HEAD:extension
-      - run: >
-          gh release create "build-${{ github.run_number }}" files/*
-          --target "$GITHUB_SHA" --latest
-          --title "YouTube Downloader, build ${{ github.run_number }}"
-          --notes "Download links and instructions are on the project's front page."
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Collect the files
+        run: |
+          mkdir files
+          git archive --format=zip --prefix=youtube-downloader-extension/ \
+            -o files/YouTube-Downloader-Extension.zip HEAD:extension
+          for name in Windows Mac-Apple-Silicon Mac-Intel; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=100" \
+              --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main")] | sort_by(.created_at) | last | .id // empty')
+            if [ -z "$id" ]; then
+              echo "::warning::There is no $name build to publish"
+              continue
+            fi
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > artifact.zip
+            unzip -o artifact.zip -d files
+          done
+          ls -l files
+      - name: Publish them
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" files/* --clobber
+          else
+            gh release create "$TAG" files/* --target "$GITHUB_SHA" --latest \
+              --title "YouTube Downloader, build ${{ github.run_number }}" \
+              --notes "Download links and instructions are on the project's front page."
+          fi
