@@ -2,6 +2,7 @@ name: Build apps
 on:
   push:
     branches: [main]
+    paths-ignore: ["**.md"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,3 +28,25 @@ jobs:
           name: ${{ matrix.name }}
           path: release/*
           if-no-files-found: error
+
+  # Publishes the finished files, so the links in README.md always give the newest ones
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: git archive --format=zip --prefix=youtube-downloader-extension/ -o files/YouTube-Downloader-Extension.zip HEAD:extension
+      - run: >
+          gh release create "build-${{ github.run_number }}" files/*
+          --target "$GITHUB_SHA" --latest
+          --title "YouTube Downloader, build ${{ github.run_number }}"
+          --notes "Download links and instructions are on the project's front page."
+        env:
+          GH_TOKEN: ${{ github.token }}

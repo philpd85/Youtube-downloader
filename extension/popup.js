@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const port = chrome.runtime.connect();
 const tell = (name, data = {}) => port.postMessage({ do: name, ...data });
-const APP_PAGE = "https://github.com/philpd85/Youtube-downloader/actions";
+const APP_PAGE = "https://github.com/philpd85/Youtube-downloader/releases/latest";
 
 // The video in the current tab as a plain link, or "" on any other page
 function videoLink(address) {

@@ -4,6 +4,27 @@ Saves YouTube videos as MP4 in 1080p Full HD, or up to 4K and 8K when the video 
 
 For sound only, find the video, then set **Save as** to **Audio only**.
 
+## Download
+
+| For | File |
+|---|---|
+| Windows | [YouTube-Downloader-Windows.zip](https://github.com/philpd85/Youtube-downloader/releases/latest/download/YouTube-Downloader-Windows.zip) |
+| Mac with an M1 chip or newer | [YouTube-Downloader-Mac-Apple-Silicon.dmg](https://github.com/philpd85/Youtube-downloader/releases/latest/download/YouTube-Downloader-Mac-Apple-Silicon.dmg) |
+| Mac with Intel | [YouTube-Downloader-Mac-Intel.dmg](https://github.com/philpd85/Youtube-downloader/releases/latest/download/YouTube-Downloader-Mac-Intel.dmg) |
+| Chrome extension (needs the app too) | [YouTube-Downloader-Extension.zip](https://github.com/philpd85/Youtube-downloader/releases/latest/download/YouTube-Downloader-Extension.zip) |
+
+**Windows:** extract the zip, keep the folder together, and open
+`YouTube Downloader.exe`.
+**Mac:** open the `.dmg` and drag the app to Applications.
+**Chrome extension:** see [Browser extension](#browser-extension).
+
+### First launch
+
+The apps aren't signed with a paid developer certificate, so both systems warn:
+
+- Windows: More info > Run anyway.
+- Mac: try to open it once, then System Settings > Privacy & Security > Open Anyway.
+
 ## Make the standalone app
 
 The result needs no Python and can be given to other people. Each system has to
@@ -19,15 +40,7 @@ same kind of Mac that built it (Apple silicon or Intel).
 
 **Both, without owning a Mac:** put this folder in a GitHub repository, including
 the hidden `.github` folder. GitHub then builds Windows, Apple silicon and Intel
-versions. Open Actions > Build apps > the latest run, and download them under
-Artifacts.
-
-### First launch
-
-The apps aren't signed with a paid developer certificate, so both systems warn:
-
-- Windows: More info > Run anyway.
-- Mac: try to open it once, then System Settings > Privacy & Security > Open Anyway.
+versions and publishes them under Releases.
 
 ### Updates
 
@@ -36,14 +49,14 @@ them from the next start. To renew ffmpeg, Deno or the app itself, build again.
 
 ## Browser extension
 
-The `extension` folder adds a button to Chrome, Edge, Brave, Vivaldi and other
+The extension adds a button to Chrome, Edge, Brave, Vivaldi and other
 Chromium browsers. It saves the video in the current tab, using the desktop app.
 
 1. Open the desktop app once. That lets the browser find it. Do this again if
    you move the app. On a Mac, move it to Applications first.
-2. Put the `extension` folder somewhere permanent.
+2. Download the extension above and extract it somewhere permanent.
 3. Open `chrome://extensions`, switch on **Developer mode**, choose
-   **Load unpacked** and select the `extension` folder.
+   **Load unpacked** and select the `youtube-downloader-extension` folder.
 4. Open a YouTube video and click the extension's button.
 
 The app's window doesn't have to be open. Downloads carry on when the popup
